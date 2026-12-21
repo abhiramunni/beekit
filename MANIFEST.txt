@@ -1,0 +1,27 @@
+BeeKit — file manifest
+======================
+index.html           The whole app: single file, inline CSS and JS
+beekit-hero.webp     AI-generated golden-hour apiary photograph (hero)
+beekit-flatlay.webp  AI-generated honey flat-lay photograph (band)
+qa-test.js           Headless jsdom QA suite, 50 assertions
+README.md            Project readme
+favicon.svg          Honeycomb bee mark
+404.html             Friendly not-found page
+robots.txt           Crawler rules
+sitemap.xml          Sitemap
+CHANGELOG.md         Version history
+CONTRIBUTING.md      How to contribute
+ACCESSIBILITY.md     Accessibility notes
+PRIVACY.md           Privacy notes (local storage only)
+HIVES.md             Guide: hive health scoring
+INSPECT.md           Guide: the 60-second inspection
+SYRUP.md             Guide: syrup ratios by weight
+MITES.md             Guide: varroa counting and thresholds
+HARVEST.md           Guide: frames, jars and the bees' share
+QUEEN.md             Guide: the 16-day queen calendar
+SEASON.md            Guide: the beekeeper's year in India
+SAFETY.md            Guide: stings and safety
+PLANTS.md            Guide: planting for bees
+SELLING.md           Guide: selling honey honestly
+LICENSE              MIT licence
+.nojekyll            Serve files as-is on GitHub Pages

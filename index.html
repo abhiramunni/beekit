@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeeKit — Keep Happy Hives, Harvest Honest Honey</title>
+<meta name="description" content="BeeKit is a free beekeeping companion: hive tracker, inspection log, sugar-syrup calculator, honey harvest planner, varroa mite counter and queen-rearing calendar. No signup, works offline, your data stays on your phone.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf3e3; --paper2:#f3e7cd; --card:#fffaf0; --ink:#2b1a0c; --ink2:#5d4630;
+  --amber:#d98a1f; --gold:#b8860b; --bronze:#9a6a2f; --terra:#b5502a; --honey:#f2b33d;
+  --deep:#241505; --line:#e3d0a8; --good:#5c7a2e; --warn:#c46a12; --bad:#a83a22;
+  --shadow:0 18px 44px rgba(84,52,10,.16); --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.12}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--bronze)}
+.helper{color:var(--ink2);font-size:.94rem}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}html{scroll-behavior:auto}}
+
+/* ---------- intro ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 120% at 50% 20%,#4a2c08 0%,#241505 55%,#140a02 100%);color:#f7e8c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;transition:opacity .6s ease,visibility .6s}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+#intro .hexlogo{width:118px;height:118px;animation:hexpulse 2.2s ease-in-out infinite}
+@keyframes hexpulse{0%,100%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.07) rotate(3deg)}}
+#intro h1{font-size:clamp(2.6rem,9vw,4.6rem);font-weight:900;letter-spacing:.01em}
+#intro h1 span{display:inline-block;opacity:0;transform:translateY(24px);animation:rise .7s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+#intro p{opacity:0;animation:rise .7s .55s ease forwards;color:#e8cf9e;max-width:420px}
+#introBar{width:min(300px,70vw);height:5px;border-radius:99px;background:rgba(247,232,200,.22);overflow:hidden;margin-top:10px}
+#introBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--honey),var(--terra));border-radius:99px;transition:width .2s linear}
+#intro small{opacity:.65;letter-spacing:.18em;text-transform:uppercase;font-size:.68rem;font-weight:700}
+.bee-dot{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--honey);opacity:.75;animation:drift 5s ease-in-out infinite}
+@keyframes drift{0%,100%{transform:translate(0,0)}33%{transform:translate(26px,-34px)}66%{transform:translate(-20px,-12px)}}
+
+/* ---------- header / hero ---------- */
+header{position:sticky;top:0;z-index:60;background:rgba(250,243,227,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:12px;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:900;font-size:1.45rem;color:var(--ink);text-decoration:none}
+.logo svg{width:36px;height:36px}
+.hbar nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.hbar nav a{color:var(--ink2);text-decoration:none;font-weight:600;font-size:.9rem;padding:8px 11px;border-radius:99px}
+.hbar nav a:hover{background:var(--paper2);color:var(--ink)}
+@media(max-width:760px){.hbar nav{display:none}}
+.hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:#fff8ea;overflow:hidden}
+.hero .bg{position:absolute;inset:-6%;background:url('beekit-hero.webp') center/cover no-repeat;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.13) translate(-1.6%,-2.2%)}}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,21,5,.18) 0%,rgba(36,21,5,.05) 40%,rgba(36,21,5,.78) 88%)}
+.hero .inner{position:relative;padding:120px 0 54px;width:100%}
+.hero h1{font-size:clamp(2.7rem,8vw,5.4rem);font-weight:900;max-width:13ch;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.hero h1 em{font-style:italic;color:var(--honey)}
+.hero p.lead{max-width:560px;font-size:1.13rem;margin:16px 0 26px;color:#fdeecb}
+.btn{display:inline-flex;align-items:center;gap:9px;border:none;border-radius:99px;padding:14px 26px;font-weight:800;font-size:.98rem;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-honey{background:linear-gradient(135deg,var(--honey),var(--amber));color:#331f04;box-shadow:0 12px 30px rgba(217,138,31,.45)}
+.btn-ghost{background:rgba(255,250,240,.14);color:#fff8ea;border:1.5px solid rgba(255,248,234,.55);backdrop-filter:blur(8px)}
+.btn-dark{background:var(--deep);color:#f7e8c8}
+.btn-soft{background:var(--paper2);color:var(--ink);border:1px solid var(--line)}
+.btn-sm{padding:9px 17px;font-size:.88rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:42px}
+.stat{background:rgba(36,21,5,.52);border:1px solid rgba(247,232,200,.28);backdrop-filter:blur(12px);border-radius:16px;padding:16px 18px}
+.stat b{font-family:Fraunces,serif;font-size:1.9rem;display:block;color:var(--honey)}
+.stat span{font-size:.82rem;color:#f3e2ba;font-weight:600}
+@media(max-width:760px){.stat-strip{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- honeycomb nav ---------- */
+section{padding:74px 0 10px}
+.sec-head{max-width:680px;margin-bottom:30px}
+.sec-head h2{font-size:clamp(1.9rem,4.6vw,2.9rem);font-weight:800;margin:8px 0 10px}
+.hexrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:6px 0 2px}
+.hex{width:158px;height:176px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#f6c453,#d98a1f);color:#331f04;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:20px 16px;text-align:center;transition:transform .22s ease,filter .22s ease;text-decoration:none}
+.hex:nth-child(even){background:linear-gradient(160deg,#e8a04c,#b5502a);color:#fff3dd;transform:translateY(26px)}
+.hex:hover{transform:translateY(-6px) scale(1.04);filter:brightness(1.06)}
+.hex:nth-child(even):hover{transform:translateY(18px) scale(1.04)}
+.hex svg{width:30px;height:30px}
+.hex b{font-family:Fraunces,serif;font-size:1.08rem;line-height:1.15}
+.hex span{font-size:.76rem;font-weight:600;opacity:.85;line-height:1.3}
+@media(max-width:760px){.hex{width:128px;height:144px}.hex:nth-child(even){transform:none}.hex:nth-child(even):hover{transform:translateY(-6px) scale(1.04)}}
+
+/* ---------- cards & forms ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:26px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;font-size:.88rem;margin:14px 0 6px}
+label.f:first-child{margin-top:0}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fffdf6;color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+input[type=range]{width:100%;accent-color:var(--amber);height:34px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:.78rem;font-weight:800}
+.pill.good{background:#e6efcf;color:var(--good)} .pill.warn{background:#fbe3c2;color:var(--warn)} .pill.bad{background:#f8d7cb;color:var(--bad)} .pill.soft{background:var(--paper2);color:var(--ink2)}
+.result{background:linear-gradient(150deg,#3a2408,#241505);color:#f7e8c8;border-radius:16px;padding:22px;margin-top:20px}
+.result .big{font-family:Fraunces,serif;font-size:2.5rem;font-weight:900;color:var(--honey);line-height:1.05}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;margin-top:14px}
+.result-grid b{font-family:Fraunces,serif;font-size:1.35rem;display:block;color:#fff3dd}
+.result-grid span{font-size:.8rem;color:#e0c892;font-weight:600}
+.meaning{margin-top:14px;padding-top:14px;border-top:1px dashed rgba(247,232,200,.35);font-size:.94rem;color:#f3e2ba}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1.5px solid var(--line);background:#fffdf6;border-radius:99px;padding:8px 16px;font-weight:700;font-size:.88rem;color:var(--ink2)}
+.chip.on{background:var(--deep);color:var(--honey);border-color:var(--deep)}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.92rem;cursor:pointer;padding:10px 0}
+.toggle input{width:22px;height:22px;accent-color:var(--amber)}
+</style>
+</head>
+<body>
+
+<div id="intro" role="dialog" aria-label="BeeKit intro">
+  <span class="bee-dot" style="left:18%;top:26%"></span>
+  <span class="bee-dot" style="left:78%;top:20%;animation-delay:1.2s"></span>
+  <span class="bee-dot" style="left:66%;top:72%;animation-delay:2.1s"></span>
+  <span class="bee-dot" style="left:26%;top:76%;animation-delay:.6s"></span>
+  <svg class="hexlogo" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="none" stroke="#f2b33d" stroke-width="3"/><polygon points="50,20 78,36 78,66 50,82 22,66 22,36" fill="rgba(242,179,61,.16)" stroke="#d98a1f" stroke-width="2"/><ellipse cx="50" cy="52" rx="11" ry="15" fill="#f2b33d"/><path d="M41 46h18M40 54h20M42 62h16" stroke="#241505" stroke-width="4" stroke-linecap="round"/><ellipse cx="36" cy="38" rx="10" ry="6" fill="rgba(255,248,234,.85)" transform="rotate(-28 36 38)"/><ellipse cx="64" cy="38" rx="10" ry="6" fill="rgba(255,248,234,.85)" transform="rotate(28 64 38)"/></svg>
+  <h1 id="introTitle" aria-label="BeeKit"></h1>
+  <p>Keep happy hives. Harvest honest honey. Your whole apiary, in one calm page.</p>
+  <div id="introBar"><i></i></div>
+  <small>Tap anywhere to skip</small>
+</div>
+
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#top" aria-label="BeeKit home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 93,27 93,73 50,97 7,73 7,27" fill="#f2b33d"/><ellipse cx="50" cy="54" rx="11" ry="15" fill="#241505"/><path d="M41 48h18M40 56h20M42 64h16" stroke="#f2b33d" stroke-width="4" stroke-linecap="round"/><ellipse cx="36" cy="40" rx="10" ry="6" fill="rgba(255,248,234,.9)" transform="rotate(-28 36 40)"/><ellipse cx="64" cy="40" rx="10" ry="6" fill="rgba(255,248,234,.9)" transform="rotate(28 64 40)"/></svg>
+      BeeKit
+    </a>
+    <nav aria-label="Sections">
+      <a href="#hives">Hives</a><a href="#inspect">Inspect</a><a href="#feed">Feed</a>
+      <a href="#harvest">Harvest</a><a href="#queen">Queen</a><a href="#learn">Learn</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero">
+  <div class="bg" role="img" aria-label="Beekeeper holding a golden honey frame beside cream and terracotta hives at golden hour"></div>
+  <div class="shade"></div>
+  <div class="wrap inner">
+    <p class="eyebrow" style="color:var(--honey)">For backyard &amp; small apiaries</p>
+    <h1>Your bees, <em>looked after</em> like family.</h1>
+    <p class="lead">Track every hive, log inspections in seconds, mix the right syrup, count mites honestly, and know exactly when a new queen will lay. No signup — everything stays on this device.</p>
+    <div class="hero-cta">
+      <a class="btn btn-honey" href="#hives">Open my apiary</a>
+      <a class="btn btn-ghost" href="#feed">Mix syrup now</a>
+    </div>
+    <div class="stat-strip" aria-label="Apiary at a glance">
+      <div class="stat"><b id="statHives">3</b><span>hives in your apiary</span></div>
+      <div class="stat"><b id="statDue">0</b><span>due for inspection</span></div>
+      <div class="stat"><b id="statLogs">0</b><span>inspections logged</span></div>
+      <div class="stat"><b id="statHoney">0 kg</b><span>honey harvested</span></div>
+    </div>
+  </div>
+</div>
+
+<section aria-label="What BeeKit does">
+  <div class="wrap">
+    <div class="sec-head reveal" style="margin:0 auto 8px;text-align:center">
+      <p class="eyebrow">One comb, six cells</p>
+      <h2>Tap a cell. Do the job.</h2>
+      <p class="helper">Each honeycomb cell opens one tool. Plain words, honest numbers, nothing to install.</p>
+    </div>
+    <div class="hexrow reveal">
+      <a class="hex" href="#hives"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V10l8-6 8 6v11"/><path d="M4 14h16M4 17.5h16"/></svg><b>My Hives</b><span>health &amp; due dates</span></a>
+      <a class="hex" href="#inspect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><b>Inspect</b><span>60-second hive log</span></a>
+      <a class="hex" href="#feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 3h10l-1 18H8L7 3z"/><path d="M7.6 10h8.8"/></svg><b>Feed</b><span>syrup, weighed right</span></a>
+      <a class="hex" href="#harvest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v4M8 7h8l1.5 13h-11L8 7z"/><path d="M7.2 14h9.6"/></svg><b>Harvest</b><span>frames to jars &amp; rupees</span></a>
+      <a class="hex" href="#queen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18l-1-9 5.5 4L12 5l3.5 8L21 9l-1 9H4z"/></svg><b>Queen</b><span>16-day calendar</span></a>
+      <a class="hex" href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h13a1 1 0 011 1v15H6a1 1 0 01-1-1V4z"/><path d="M5 17a1 1 0 011-1h13"/></svg><b>Learn</b><span>season &amp; guides</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.hive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.hive{position:relative;overflow:hidden}
+.hive::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:repeating-linear-gradient(90deg,var(--honey) 0 26px,var(--amber) 26px 52px,var(--terra) 52px 78px)}
+.hive h3{font-size:1.5rem;margin:6px 0 2px}
+.meter{height:12px;border-radius:99px;background:var(--paper2);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),var(--honey));transition:width .6s ease}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.92rem}
+.kv b{text-align:right}
+.log-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.log-item:last-child{border-bottom:none}
+.log-date{flex:0 0 62px;text-align:center;background:var(--paper2);border-radius:14px;padding:8px 4px;height:fit-content}
+.log-date b{font-family:Fraunces,serif;font-size:1.4rem;display:block;line-height:1}
+.log-date span{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--bronze)}
+.icon-btn{border:1px solid var(--line);background:#fffdf6;border-radius:10px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);flex:0 0 auto}
+.icon-btn:hover{color:var(--bad);border-color:var(--bad)}
+.band{position:relative;border-radius:28px;overflow:hidden;color:#fff8ea;margin:70px 0 6px;min-height:340px;display:flex;align-items:flex-end}
+.band .bg{position:absolute;inset:-6%;background:url('beekit-flatlay.webp') center/cover no-repeat;animation:kenburns 30s ease-in-out infinite alternate}
+.band .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(36,21,5,.05),rgba(36,21,5,.72))}
+.band .inner{position:relative;padding:34px;max-width:640px}
+.band h2{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:8px}
+.timeline{position:relative;margin:8px 0 0 14px;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:7px;top:8px;bottom:8px;width:3px;border-radius:99px;background:linear-gradient(180deg,var(--honey),var(--terra))}
+.tl-item{position:relative;padding:10px 0}
+.tl-item::before{content:"";position:absolute;left:-30px;top:16px;width:17px;height:17px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--amber)}
+.tl-item.done::before{background:var(--good)}
+.tl-item b{font-family:Fraunces,serif;font-size:1.12rem}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:18px}
+@media(max-width:760px){.months{grid-template-columns:repeat(3,1fr)}}
+.month{border:1.5px solid var(--line);background:#fffdf6;border-radius:14px;padding:12px 6px;font-weight:800;color:var(--ink2);text-align:center}
+.month.on{background:var(--deep);color:var(--honey);border-color:var(--deep)}
+.month small{display:block;font-weight:600;font-size:.72rem;opacity:.8}
+details.guide{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:12px;overflow:hidden}
+details.guide summary{cursor:pointer;padding:18px 22px;font-family:Fraunces,serif;font-weight:700;font-size:1.15rem;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary::after{content:"+";font-size:1.5rem;color:var(--amber);font-weight:900}
+details.guide[open] summary::after{content:"–"}
+details.guide .body{padding:0 22px 20px;color:var(--ink2)}
+details.guide .body li{margin:6px 0 6px 18px}
+.coach{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(140%);z-index:120;width:min(480px,92vw);background:var(--deep);color:#f7e8c8;border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.4);transition:transform .5s ease}
+.coach.show{transform:translateX(-50%) translateY(0)}
+.coach h3{color:var(--honey);margin-bottom:6px}
+.coach .dots{display:flex;gap:6px;margin:14px 0}
+.coach .dots i{width:26px;height:5px;border-radius:99px;background:rgba(247,232,200,.25)}
+.coach .dots i.on{background:var(--honey)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);z-index:130;background:var(--deep);color:#f7e8c8;padding:14px 24px;border-radius:99px;font-weight:700;box-shadow:0 18px 44px rgba(0,0,0,.35);transition:transform .4s ease;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{margin-top:90px;background:var(--deep);color:#e8cf9e;padding:54px 0 40px}
+footer h2{color:#fff3dd;font-size:2rem;margin-bottom:10px}
+footer a{color:var(--honey)}
+.empty{text-align:center;padding:34px 18px;color:var(--ink2)}
+.empty b{font-family:Fraunces,serif;font-size:1.3rem;color:var(--ink);display:block;margin-bottom:6px}
+</style>
+
+<section id="hives">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cell 01 · My Hives</p>
+      <h2>Every colony, one honest card.</h2>
+      <p class="helper">Health is scored from colony strength, queen sighting, honey stores and how recently you inspected. A hive not opened in 14 days asks for a visit — gently, in amber.</p>
+    </div>
+    <div class="hive-grid" id="hiveGrid"></div>
+    <div class="card reveal" style="margin-top:22px">
+      <h3 style="font-size:1.35rem;margin-bottom:4px">Add a hive</h3>
+      <p class="helper">Name it like family — it helps you remember which one is the calm one.</p>
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:2"><label class="f" for="newHiveName">Hive name</label><input type="text" id="newHiveName" placeholder="e.g. Marigold Corner" maxlength="40"></div>
+        <div><label class="f" for="newHiveSpecies">Bee type</label>
+          <select id="newHiveSpecies">
+            <option value="cerana">Indian hive bee (Apis cerana)</option>
+            <option value="mellifera">European bee (Apis mellifera)</option>
+            <option value="florea">Little bee (Apis florea)</option>
+          </select></div>
+        <div><label class="f" for="newHiveFrames">Frames of bees</label><input type="number" id="newHiveFrames" value="6" min="1" max="30"></div>
+        <button class="btn btn-dark" id="addHiveBtn" style="flex:0 0 auto">Add hive</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inspect">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cell 02 · Inspect</p>
+      <h2>The 60-second hive log.</h2>
+      <p class="helper">Open, look, close, tap. Four answers now save you guessing next month: queen seen, brood pattern, temperament, stores.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <h3 style="font-size:1.35rem">Log an inspection</h3>
+        <label class="f" for="inspHive">Hive</label>
+        <select id="inspHive"></select>
+        <div class="row">
+          <div><label class="f" for="inspDate">Date</label><input type="date" id="inspDate"></div>
+          <div><label class="f" for="inspStores">Honey stores (kg, rough)</label><input type="number" id="inspStores" value="4" min="0" max="60" step="0.5"></div>
+        </div>
+        <div class="row">
+          <div><label class="f" for="inspBrood">Brood pattern</label>
+            <select id="inspBrood"><option value="solid">Solid &amp; even</option><option value="patchy">Patchy</option><option value="none">No brood seen</option></select></div>
+          <div><label class="f" for="inspMood">Temperament</label>
+            <select id="inspMood"><option value="calm">Calm</option><option value="busy">Busy but fine</option><option value="defensive">Defensive</option></select></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="inspQueen" checked> Queen seen (or fresh eggs — same good news)</label>
+        <label class="f" for="inspNote">Note for future you</label>
+        <textarea id="inspNote" placeholder="e.g. Added a super. Bees drawing comb fast near the banana patch."></textarea>
+        <button class="btn btn-honey" id="saveInspBtn" style="margin-top:16px;width:100%;justify-content:center">Save inspection</button>
+        <p class="helper" style="margin-top:10px">Saving updates that hive's “last inspected” date and health score above.</p>
+      </div>
+      <div class="card reveal">
+        <h3 style="font-size:1.35rem">Recent inspections</h3>
+        <p class="helper">Newest first. Tap the bin to remove a mistaken entry.</p>
+        <div id="logList"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="feed">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cell 03 · Feed</p>
+      <h2>Syrup, weighed right.</h2>
+      <p class="helper">Beekeepers mix by <b>weight</b>, not by mug. Thin 1:1 syrup imitates nectar and encourages brood; thick 2:1 syrup is winter stores. Tell BeeKit your sugar — it does the water.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <label class="f" for="sugarKg">Sugar you have (kg)</label>
+        <input type="range" id="sugarKg" min="0.5" max="10" step="0.5" value="2" aria-describedby="sugarOut">
+        <p class="helper" id="sugarOut">2.0 kg of sugar</p>
+        <label class="f">What is it for?</label>
+        <div class="chips" id="ratioChips" role="group" aria-label="Syrup ratio">
+          <button class="chip on" data-ratio="1">1:1 · build-up &amp; brood</button>
+          <button class="chip" data-ratio="2">2:1 · winter stores</button>
+          <button class="chip" data-ratio="0.5">1:2 · gentle stimulative</button>
+        </div>
+        <label class="f" for="feedHives">Hives to feed</label>
+        <input type="number" id="feedHives" value="3" min="1" max="200">
+        <div class="result" aria-live="polite">
+          <span class="eyebrow" style="color:var(--honey)">Your mix</span>
+          <div class="big" id="syrupBig">3.25 litres</div>
+          <div class="result-grid">
+            <div><b id="syrupSugar">2.0 kg</b><span>sugar</span></div>
+            <div><b id="syrupWater">2.0 litres</b><span>warm water</span></div>
+            <div><b id="syrupPer">1.08 L</b><span>per hive</span></div>
+          </div>
+          <p class="meaning" id="syrupMeaning"></p>
+        </div>
+      </div>
+      <div class="card reveal">
+        <h3 style="font-size:1.35rem">Varroa mite count</h3>
+        <p class="helper">Shake about 300 bees (half a cup) in icing sugar or alcohol, count the mites that fall, and be honest. Under 1% is calm, 1–3% means watch closely, 3% or more means treat now — mite numbers double fast.</p>
+        <div class="row">
+          <div><label class="f" for="mites">Mites counted</label><input type="number" id="mites" value="3" min="0" max="300"></div>
+          <div><label class="f" for="beesSample">Bees in sample</label><input type="number" id="beesSample" value="300" min="50" max="1000" step="50"></div>
+        </div>
+        <div class="result" aria-live="polite">
+          <span class="eyebrow" style="color:var(--honey)">Infestation</span>
+          <div class="big" id="miteBig">1.0%</div>
+          <p class="meaning" id="miteMeaning"></p>
+        </div>
+        <p class="helper" style="margin-top:14px">Never feed honey from another colony or shop honey — it can carry bee diseases. Sugar syrup is the safe kindness. And never feed while honey supers for harvest are on, or syrup ends up in your jars.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="harvest">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cell 04 · Harvest</p>
+      <h2>Frames in. Jars out. Bees first.</h2>
+      <p class="helper">Only take fully capped frames — capped means the bees dried the honey below about 18% water, so it keeps. And always leave the colony its share; BeeKit warns you if you get greedy.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <div class="row">
+          <div><label class="f" for="harvFrames">Frames you will take</label><input type="number" id="harvFrames" value="8" min="1" max="200"></div>
+          <div><label class="f" for="harvTotal">Total frames in hive(s)</label><input type="number" id="harvTotal" value="16" min="1" max="400"></div>
+        </div>
+        <label class="f" for="harvSpecies">Bee type</label>
+        <select id="harvSpecies">
+          <option value="mellifera" selected>European bee — deep frame, about 2.5 kg full</option>
+          <option value="cerana">Indian hive bee — smaller frame, about 1.2 kg full</option>
+          <option value="florea">Little bee — comb harvest, about 0.4 kg</option>
+        </select>
+        <label class="f" for="harvCapped">How much of each frame is capped? <span id="cappedOut">80%</span></label>
+        <input type="range" id="harvCapped" min="10" max="100" step="5" value="80">
+        <div class="row">
+          <div><label class="f" for="harvJar">Jar size (grams)</label>
+            <select id="harvJar"><option value="250">250 g</option><option value="500" selected>500 g</option><option value="1000">1 kg</option></select></div>
+          <div><label class="f" for="harvPrice">Your price (₹ per kg)</label><input type="number" id="harvPrice" value="600" min="0" max="10000" step="10"></div>
+        </div>
+        <button class="btn btn-dark" id="logHarvestBtn" style="margin-top:18px">Log this harvest</button>
+        <p class="helper" style="margin-top:10px">Logging adds to your season total at the top of the page.</p>
+      </div>
+      <div class="card reveal">
+        <div class="result" style="margin-top:0" aria-live="polite">
+          <span class="eyebrow" style="color:var(--honey)">Expected honey</span>
+          <div class="big" id="harvBig">16.0 kg</div>
+          <div class="result-grid">
+            <div><b id="harvJars">32 jars</b><span>filled, plus a taste</span></div>
+            <div><b id="harvMoney">₹9,600</b><span>if you sell it all</span></div>
+            <div><b id="harvLeave">8 frames</b><span>left for the bees</span></div>
+          </div>
+          <p class="meaning" id="harvMeaning"></p>
+        </div>
+        <h3 style="font-size:1.2rem;margin:22px 0 8px">Before you lift a frame</h3>
+        <ul style="margin-left:18px;color:var(--ink2)">
+          <li>Harvest on a warm, calm morning — foragers are out, guards are fewer.</li>
+          <li>Two gentle puffs of cool smoke. More smoke flavours the honey.</li>
+          <li>Shake and brush bees off; never use a leaf blower near brood.</li>
+          <li>Strain through cloth, rest 24 hours, skim bubbles, then jar.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="band reveal">
+      <div class="bg" role="img" aria-label="Jar of amber honey, raw honeycomb, beeswax candle and brass smoker on ivory linen"></div>
+      <div class="shade"></div>
+      <div class="inner">
+        <p class="eyebrow" style="color:var(--honey)">The honest jar</p>
+        <h2>Real honey crystallises. That is a compliment.</h2>
+        <p>Raw honey thickens and grains in cool weather — it is still perfect. Stand the jar in warm (not hot) water and it pours again. If a jar never sets and tastes of nothing, ask questions.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="queen">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cell 05 · Queen</p>
+      <h2>Sixteen days from egg to queen.</h2>
+      <p class="helper">A queen develops faster than any worker. Pick the day the egg was laid (or the day you grafted / split the hive) and BeeKit marks every milestone — including the week to leave her completely alone.</p>
+    </div>
+    <div class="grid2">
+      <div class="card reveal">
+        <label class="f" for="queenDate">Egg laid / grafted / split made on</label>
+        <input type="date" id="queenDate">
+        <div class="result" aria-live="polite">
+          <span class="eyebrow" style="color:var(--honey)">New queen emerges</span>
+          <div class="big" id="queenBig" style="font-size:2rem">—</div>
+          <p class="meaning" id="queenMeaning"></p>
+        </div>
+        <p class="helper" style="margin-top:14px">Workers take 21 days, drones 24, queens just 16 — royal jelly does that. A virgin queen who has not laid within about 3 weeks of emerging may have failed to mate; give the colony a frame of eggs and let them try again.</p>
+      </div>
+      <div class="card reveal">
+        <h3 style="font-size:1.35rem;margin-bottom:6px">Her calendar</h3>
+        <div class="timeline" id="queenTimeline"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="learn">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Cell 06 · Learn</p>
+      <h2>The beekeeper's year, India edition.</h2>
+      <p class="helper">Tap a month. Flows differ by region — Kerala's rubber and coconut, the north's mustard and litchi — but the rhythm of build-up, flow, dearth and care is the same everywhere.</p>
+    </div>
+    <div class="card reveal">
+      <div class="months" id="monthGrid" role="group" aria-label="Months"></div>
+      <h3 id="monthTitle" style="font-size:1.5rem"></h3>
+      <p class="helper" id="monthBody" style="margin-top:6px"></p>
+      <div class="chips" id="monthTasks" style="margin-top:14px"></div>
+    </div>
+
+    <div style="margin-top:34px" class="reveal">
+      <h3 class="serif" style="font-size:1.7rem;margin-bottom:16px">Six guides worth re-reading</h3>
+      <details class="guide"><summary>Starting your first hive, without regret</summary><div class="body"><ul>
+        <li>Start with <b>two</b> colonies if you can — comparing them teaches faster than any book, and one can rescue the other.</li>
+        <li>Place hives facing morning sun, out of the direct path of doors and footpaths, with water nearby.</li>
+        <li>Indian hive bees (Apis cerana) suit most home apiaries in India; European bees yield more but need more care and mite control.</li>
+        <li>Buy from a local beekeeper whose bees already know your flowers and your weather.</li></ul></div></details>
+      <details class="guide"><summary>Reading a frame like a newspaper</summary><div class="body"><ul>
+        <li><b>Eggs standing upright</b> — laid within a day. Eggs lying flat — about three days old. Either way, a laying queen was here recently.</li>
+        <li><b>Solid capped brood</b> with few holes means a good queen. A pepper-pot pattern means she is failing or mites are winning.</li>
+        <li><b>Shiny open nectar</b> around the brood means income. Dry, empty cells in a dearth means feed.</li>
+        <li>Queen cells on frame edges suggest swarm plans; cells mid-frame suggest the bees are replacing a failing queen.</li></ul></div></details>
+      <details class="guide"><summary>Swarm season: free bees, if you are ready</summary><div class="body"><ul>
+        <li>A swarm is a colony reproducing — the old queen leaves with half the bees. It is a sign of health, not failure.</li>
+        <li>Give space <b>before</b> they need it: add supers early in a flow, keep young queens.</li>
+        <li>A settled swarm is at its gentlest — full stomachs, no home to defend. Shake it into a box with drawn comb and it usually stays.</li>
+        <li>Never chase a swarm into a neighbour's roof. Call a local beekeeper; most will collect it free and gratefully.</li></ul></div></details>
+      <details class="guide"><summary>Stings, safety and common sense</summary><div class="body"><ul>
+        <li>Scrape the sting out sideways with a fingernail — squeezing pumps in more venom.</li>
+        <li>Work calmly, from the side or back of the hive, never blocking the entrance flight path.</li>
+        <li>Dark, woolly clothing and strong perfume annoy bees. Light cotton and a veil do not.</li>
+        <li>Anyone with a known bee-sting allergy should keep prescribed emergency medicine close and tell people where it is. Breathing difficulty after a sting is an emergency — get medical help at once.</li></ul></div></details>
+      <details class="guide"><summary>Planting for your bees</summary><div class="body"><ul>
+        <li>Bees need <b>continuity</b>, not one big bloom: something flowering in every month beats a single spectacular week.</li>
+        <li>Drumstick (moringa), curry leaf, tulsi, marigold, banana, coconut and jamun all feed Indian bees generously.</li>
+        <li>Leave a shallow water dish with stones to land on — bees drown in deep buckets.</li>
+        <li>Avoid spraying insecticide on open flowers, ever. If you must spray, do it after dusk when bees are home.</li></ul></div></details>
+      <details class="guide"><summary>Selling honey honestly</summary><div class="body"><ul>
+        <li>Label the floral source only if you are sure; “multifloral raw honey” is an honest, respectable label.</li>
+        <li>Never heat above about 40&nbsp;°C — you would cook away the enzymes people pay you for.</li>
+        <li>Keep a harvest note per batch: date, hive, frames. When a customer asks, you will sound like what you are — a careful beekeeper.</li>
+        <li>Check your state food-safety (FSSAI) registration rules before selling beyond friends and family.</li></ul></div></details>
+    </div>
+
+    <div class="card reveal" style="margin-top:30px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+      <div style="flex:1;min-width:240px">
+        <h3 style="font-size:1.3rem">Your apiary, on paper</h3>
+        <p class="helper">Copy a plain-words summary of your hives and latest inspections — paste it into notes, WhatsApp, or a label.</p>
+      </div>
+      <button class="btn btn-honey" id="copyBtn">Copy summary</button>
+      <button class="btn btn-soft" id="eraseBtn">Erase my data</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>BeeKit</h2>
+    <p style="max-width:560px">A free, single-file beekeeping companion. No account, no tracking, no server — your hives live in this browser's local storage and nowhere else.</p>
+    <p style="margin-top:16px;font-size:.92rem">Numbers here are careful estimates, not promises: frame weights, syrup volumes and mite thresholds follow common beekeeping practice, but your bees, flowers and weather have the final word. When in doubt, ask a local beekeeper — they love being asked.</p>
+    <p style="margin-top:16px;font-size:.92rem">Built as one HTML file · <a href="#top">Back to the top</a></p>
+  </div>
+</footer>
+
+<div class="coach" id="coach" role="dialog" aria-label="Quick tour">
+  <h3 id="coachTitle">Welcome to BeeKit</h3>
+  <p id="coachBody"></p>
+  <div class="dots" id="coachDots"><i></i><i></i><i></i></div>
+  <div class="row">
+    <button class="btn btn-soft btn-sm" id="coachSkip">Skip tour</button>
+    <button class="btn btn-honey btn-sm" id="coachNext">Next</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var KEY="beekit_v1";
+function todayISO(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.toISOString().slice(0,10)}
+function fmtDate(iso){var d=new Date(iso+"T12:00:00");return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+function daysAgo(iso){var a=new Date(todayISO()+"T12:00:00"),b=new Date(iso+"T12:00:00");return Math.round((a-b)/864e5)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+
+var SPECIES={cerana:"Indian hive bee",mellifera:"European bee",florea:"Little bee"};
+var FRAME_KG={cerana:1.2,mellifera:2.5,florea:0.4};
+
+function seed(){
+  return {
+    hives:[
+      {id:"h1",name:"Marigold Corner",species:"cerana",frames:7,queen:true,stores:5,last:todayISO(-3)},
+      {id:"h2",name:"Banana Patch",species:"cerana",frames:5,queen:true,stores:3,last:todayISO(-16)},
+      {id:"h3",name:"Terrace Gold",species:"mellifera",frames:9,queen:false,stores:8,last:todayISO(-6)}
+    ],
+    logs:[
+      {id:"l1",hive:"h1",date:todayISO(-3),queen:true,brood:"solid",mood:"calm",stores:5,note:"Bees drawing fresh comb. Added a super."},
+      {id:"l2",hive:"h3",date:todayISO(-6),queen:false,brood:"solid",mood:"busy",stores:8,note:"No queen seen but eggs present. Recheck in a week."},
+      {id:"l3",hive:"h2",date:todayISO(-16),queen:true,brood:"patchy",mood:"calm",stores:3,note:"Stores light. Consider 1:1 syrup if no flow."}
+    ],
+    honeyKg:0, ratio:1
+  };
+}
+var state;
+try{ state=JSON.parse(localStorage.getItem(KEY))||seed(); }catch(e){ state=seed(); }
+if(!state.hives||!state.logs) state=seed();
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){} }
+save();
+
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},3200)}
+
+/* ---------- health ---------- */
+function health(h){
+  var s=0;
+  s+=Math.min(h.frames,10)*4;              // strength up to 40
+  s+=h.queen?25:0;                          // queen / eggs
+  s+=Math.min(h.stores,10)*2;               // stores up to 20
+  var d=daysAgo(h.last);
+  s+=d<=7?15:d<=14?9:d<=21?4:0;            // recently checked
+  return Math.max(0,Math.min(100,Math.round(s)));
+}
+function healthPill(score,due){
+  if(due) return '<span class="pill warn">Inspection due</span>';
+  if(score>=75) return '<span class="pill good">Thriving</span>';
+  if(score>=50) return '<span class="pill warn">Keep an eye</span>';
+  return '<span class="pill bad">Needs care</span>';
+}
+function renderHives(){
+  var grid=$("hiveGrid");
+  if(!state.hives.length){grid.innerHTML='<div class="card empty" style="grid-column:1/-1"><b>No hives yet</b>Add your first colony below — even one hive makes you a beekeeper.</div>';}
+  else grid.innerHTML=state.hives.map(function(h){
+    var score=health(h),d=daysAgo(h.last),due=d>14;
+    var when=d===0?"today":d===1?"yesterday":d+" days ago";
+    return '<article class="card hive"><div class="row" style="align-items:flex-start"><div style="flex:2"><h3>'+esc(h.name)+'</h3><p class="helper">'+SPECIES[h.species]+'</p></div>'+healthPill(score,due)+'</div>'
+      +'<div class="meter" role="img" aria-label="Health score '+score+' of 100"><i style="width:'+score+'%"></i></div>'
+      +'<p class="helper">Health score <b>'+score+' / 100</b></p>'
+      +'<div class="kv"><span>Frames of bees</span><b>'+h.frames+'</b></div>'
+      +'<div class="kv"><span>Queen / fresh eggs</span><b>'+(h.queen?"Seen":"Not seen")+'</b></div>'
+      +'<div class="kv"><span>Honey stores</span><b>about '+h.stores+' kg</b></div>'
+      +'<div class="kv"><span>Last inspected</span><b>'+fmtDate(h.last)+' ('+when+')</b></div>'
+      +'<div class="row" style="margin-top:14px"><button class="btn btn-soft btn-sm" data-inspect="'+h.id+'">Inspect this hive</button>'
+      +'<button class="icon-btn" data-del-hive="'+h.id+'" aria-label="Remove '+esc(h.name)+'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></article>';
+  }).join("");
+  var sel=$("inspHive"),cur=sel.value;
+  sel.innerHTML=state.hives.map(function(h){return '<option value="'+h.id+'">'+esc(h.name)+'</option>'}).join("");
+  if(cur&&state.hives.some(function(h){return h.id===cur}))sel.value=cur;
+  $("statHives").textContent=state.hives.length;
+  $("statDue").textContent=state.hives.filter(function(h){return daysAgo(h.last)>14}).length;
+  $("statLogs").textContent=state.logs.length;
+  $("statHoney").textContent=(Math.round(state.honeyKg*10)/10)+" kg";
+}
+function hiveName(id){var h=state.hives.filter(function(x){return x.id===id})[0];return h?h.name:"Removed hive"}
+function renderLogs(){
+  var list=$("logList");
+  var logs=state.logs.slice().sort(function(a,b){return b.date<a.date?-1:1});
+  if(!logs.length){list.innerHTML='<div class="empty"><b>No inspections yet</b>Your first log takes a minute and teaches you for a season.</div>';return}
+  list.innerHTML=logs.slice(0,12).map(function(l){
+    var d=new Date(l.date+"T12:00:00");
+    return '<div class="log-item"><div class="log-date"><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString("en-IN",{month:"short"})+'</span></div>'
+      +'<div style="flex:1"><b>'+esc(hiveName(l.hive))+'</b> <span class="pill '+(l.queen?"good":"warn")+'">'+(l.queen?"Queen / eggs seen":"Queen not seen")+'</span>'
+      +'<p class="helper" style="margin-top:4px">Brood: '+esc(l.brood)+' · Mood: '+esc(l.mood)+' · Stores: about '+l.stores+' kg</p>'
+      +(l.note?'<p style="margin-top:2px">'+esc(l.note)+'</p>':"")
+      +'</div><button class="icon-btn" data-del-log="'+l.id+'" aria-label="Delete this inspection"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>';
+  }).join("");
+}
+
+/* ---------- syrup ---------- */
+var RATIO_INFO={
+  "1":{density:1.23,label:"1:1 build-up syrup",meaning:"Thin syrup imitates a nectar flow: the queen lays more and workers draw comb. Feed little and often, and stop when real flowers take over."},
+  "2":{density:1.32,label:"2:1 winter-stores syrup",meaning:"Thick syrup is stored, not burned: bees cap it as winter food with less work drying it. Feed in larger amounts before cold or dearth."},
+  "0.5":{density:1.13,label:"1:2 gentle stimulative syrup",meaning:"Very thin syrup is a gentle nudge for a small colony or a fresh split. It spoils fastest — mix only what they finish in two days."}
+};
+function renderSyrup(){
+  var sugar=parseFloat($("sugarKg").value)||0;
+  var ratio=state.ratio||1;
+  var info=RATIO_INFO[String(ratio)];
+  var water=sugar/ratio;
+  var litres=(sugar+water)/info.density;
+  var hives=Math.max(1,parseInt($("feedHives").value,10)||1);
+  $("sugarOut").textContent=sugar.toFixed(1)+" kg of sugar";
+  $("syrupBig").textContent=litres.toFixed(2)+" litres";
+  $("syrupSugar").textContent=sugar.toFixed(1)+" kg";
+  $("syrupWater").textContent=water.toFixed(1)+" litres";
+  $("syrupPer").textContent=(litres/hives).toFixed(2)+" L";
+  $("syrupMeaning").textContent="That is "+info.label+": dissolve "+sugar.toFixed(1)+" kg sugar in "+water.toFixed(1)+" litres of warm (not boiling) water. "+info.meaning;
+}
+
+/* ---------- mites ---------- */
+function renderMites(){
+  var mites=Math.max(0,parseFloat($("mites").value)||0);
+  var bees=Math.max(1,parseFloat($("beesSample").value)||300);
+  var pct=mites/bees*100;
+  $("miteBig").textContent=pct.toFixed(1)+"%";
+  var msg;
+  if(pct<1)msg="Calm zone. Keep counting monthly — knowing your number is the whole game.";
+  else if(pct<3)msg="Watch closely. Recount in two weeks; plan a treatment (oxalic acid, formic acid, or a brood break) before it crosses 3%.";
+  else msg="Treat now. At "+pct.toFixed(1)+"% the colony is losing the race — viruses spread by mites do more damage than the mites themselves. Follow your treatment label exactly.";
+  $("miteMeaning").textContent=mites+" mites on about "+bees+" bees = "+pct.toFixed(1)+" mites per 100 bees. "+msg;
+}
+
+/* ---------- harvest ---------- */
+function harvestCalc(){
+  var frames=Math.max(0,parseFloat($("harvFrames").value)||0);
+  var total=Math.max(1,parseFloat($("harvTotal").value)||1);
+  var per=FRAME_KG[$("harvSpecies").value]||2.5;
+  var capped=(parseFloat($("harvCapped").value)||0)/100;
+  var kg=frames*per*capped;
+  var jarG=parseFloat($("harvJar").value)||500;
+  var jars=Math.floor(kg*1000/jarG);
+  var price=Math.max(0,parseFloat($("harvPrice").value)||0);
+  return {frames:frames,total:total,kg:kg,jars:jars,money:kg*price,leave:Math.max(0,total-frames),share:frames/total};
+}
+function renderHarvest(){
+  var r=harvestCalc();
+  $("cappedOut").textContent=$("harvCapped").value+"%";
+  $("harvBig").textContent=r.kg.toFixed(1)+" kg";
+  $("harvJars").textContent=r.jars+" jars";
+  $("harvMoney").textContent=inr(r.money);
+  $("harvLeave").textContent=r.leave+" frames";
+  var msg;
+  if(r.share>0.7)msg="Careful — that is "+Math.round(r.share*100)+"% of all frames. Bees need stores for rainy weeks and dearth; taking over about 70% risks a hungry, shrinking colony. Leave more, harvest again later.";
+  else if(r.share>0.5)msg="A generous harvest that still leaves the colony "+r.leave+" frames. Check stores again in two weeks and feed if the flow stops.";
+  else msg="A kind harvest: the bees keep "+r.leave+" frames and you take the surplus. This is how colonies stay strong year after year.";
+  $("harvMeaning").textContent=r.frames+" frames, mostly capped, should give about "+r.kg.toFixed(1)+" kg — "+r.jars+" jars with a little left for the cook. "+msg;
+}
+
+/* ---------- queen calendar ---------- */
+var QUEEN_STEPS=[
+  [0,"Egg laid","The chosen egg stands upright in a queen cup, floating in royal jelly."],
+  [3,"Egg hatches","A tiny larva, fed royal jelly at every meal — that diet is what makes a queen."],
+  [9,"Cell capped","Workers seal the peanut-shaped cell. From here, do not shake or tilt the frame."],
+  [16,"Queen emerges","She chews her way out, hardens for a few days, and the colony waits."],
+  [20,"Mating flights","On warm afternoons she flies out to mate — once, for life. Leave the hive unopened this week."],
+  [27,"First eggs","A well-mated queen begins laying. Look for one neat egg per cell, dead centre."],
+  [34,"Brood check","Capped worker brood confirms she mated well. Patchy drone brood means she did not."]
+];
+function renderQueen(){
+  var iso=$("queenDate").value||todayISO();
+  var base=new Date(iso+"T12:00:00");
+  function plus(days){var d=new Date(base);d.setDate(d.getDate()+days);return d}
+  function fmt(d){return d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"})}
+  $("queenBig").textContent=fmt(plus(16));
+  var diff=Math.round((new Date(todayISO()+"T12:00:00")-base)/864e5);
+  var status;
+  if(diff<0)status="That start date is in the future — the calendar below is your plan.";
+  else if(diff<16)status="Day "+diff+" of 16. She is still developing — patience, and no frame-shaking.";
+  else if(diff<27)status="Day "+diff+": she should have emerged and be mating. Keep the hive closed and calm this week.";
+  else status="Day "+diff+": look for eggs now. One per cell, centred, means your new queen is home and working.";
+  $("queenMeaning").textContent="Egg on "+fmt(base)+" → queen out on "+fmt(plus(16))+", laying around "+fmt(plus(27))+". "+status;
+  $("queenTimeline").innerHTML=QUEEN_STEPS.map(function(s){
+    var done=diff>=s[0];
+    return '<div class="tl-item'+(done?" done":"")+'"><b>Day '+s[0]+' · '+s[1]+'</b> <span class="pill soft">'+fmt(plus(s[0]))+'</span><p class="helper">'+s[2]+'</p></div>';
+  }).join("");
+}
+
+/* ---------- season ---------- */
+var MONTHS=[
+ ["Jan","Winter stores","Colonies cluster and sip stores. In the north, mustard begins; in Kerala, rubber and coconut keep bees busy.",["Check stores by hefting","Feed 2:1 only if light","Clean spare boxes"]],
+ ["Feb","Build-up begins","Days lengthen, the queen lays faster, and pollen pours in. Strong colonies start thinking about swarming.",["Add space early","First mite count","Watch for queen cells"]],
+ ["Mar","Spring flow","Litchi, mango and drumstick bloom. This is honey-making weather — supers on, inspections quick and purposeful.",["Add honey supers","Weekly swarm check","Split strong colonies"]],
+ ["Apr","Peak flow","Heat rises and so does income. Harvest fully capped frames and return wet supers for refilling.",["Harvest capped frames","Shade hives at noon","Keep water topped up"]],
+ ["May","Heat & dearth","Flowers fade, robbing pressure grows. Narrow entrances and feed only inside the hive, never in the open.",["Reduce entrances","Feed 1:1 if stores fall","No open feeding"]],
+ ["Jun","Monsoon arrives","Rain locks bees in for days. Colonies eat stores and tempers shorten — inspect only on dry mornings.",["Check stores after rain","Keep hives dry & level","Mite count"]],
+ ["Jul","Monsoon care","Brood rearing slows. A good month for repairs, painting boxes, and planning autumn splits.",["Repair equipment","Plan splits","Feed if light"]],
+ ["Aug","Slow recovery","Breaks in the rain bring fresh pollen. Colonies rebuild numbers for the autumn flow.",["Stimulative 1:1","Check queen laying","Clean bottom boards"]],
+ ["Sep","Autumn build-up","Jamun and wildflowers return in many regions. Grow the workforce before the flow, not during it.",["Add drawn comb","Mite treatment window","Requeen failures"]],
+ ["Oct","Autumn flow","Marigold, sesame and late blooms. A second harvest is possible where the flow is kind.",["Add supers","Harvest capped only","Leave winter stores"]],
+ ["Nov","Settle for winter","Flows end, drones are evicted, colonies tighten. Make sure every hive goes in heavy.",["Final stores check","Feed 2:1 if needed","Mouse guards on"]],
+ ["Dec","Quiet season","Short days, calm bees. Plan next year: queens, boxes, flowers to plant in January.",["Plan the year","Plant bee forage","Read & rest"]]
+];
+var curMonth=new Date().getMonth();
+function renderMonths(){
+  $("monthGrid").innerHTML=MONTHS.map(function(m,i){
+    return '<button class="month'+(i===curMonth?" on":"")+'" data-month="'+i+'">'+m[0]+'<small>'+m[1]+'</small></button>';
+  }).join("");
+  var m=MONTHS[curMonth];
+  $("monthTitle").textContent=m[0]+" — "+m[1];
+  $("monthBody").textContent=m[2];
+  $("monthTasks").innerHTML=m[3].map(function(t){return '<span class="chip">'+esc(t)+'</span>'}).join("");
+}
+
+/* ---------- actions ---------- */
+$("addHiveBtn").addEventListener("click",function(){
+  var name=$("newHiveName").value.trim();
+  if(!name){toast("Give the hive a name first.");$("newHiveName").focus();return}
+  state.hives.push({id:"h"+Date.now(),name:name,species:$("newHiveSpecies").value,frames:Math.max(1,parseInt($("newHiveFrames").value,10)||6),queen:true,stores:3,last:todayISO()});
+  $("newHiveName").value="";save();renderHives();toast(name+" joined the apiary.");
+});
+$("saveInspBtn").addEventListener("click",function(){
+  var hiveId=$("inspHive").value;
+  if(!hiveId){toast("Add a hive first, then inspect it.");return}
+  var log={id:"l"+Date.now(),hive:hiveId,date:$("inspDate").value||todayISO(),queen:$("inspQueen").checked,brood:$("inspBrood").value,mood:$("inspMood").value,stores:Math.max(0,parseFloat($("inspStores").value)||0),note:$("inspNote").value.trim()};
+  state.logs.push(log);
+  var h=state.hives.filter(function(x){return x.id===hiveId})[0];
+  if(h){h.last=log.date;h.queen=log.queen;h.stores=log.stores;}
+  $("inspNote").value="";save();renderHives();renderLogs();
+  toast("Inspection saved for "+hiveName(hiveId)+".");
+});
+document.addEventListener("click",function(e){
+  var t=e.target.closest?e.target.closest("[data-del-hive],[data-del-log],[data-inspect],[data-month]"):null;
+  if(!t)return;
+  if(t.hasAttribute("data-del-hive")){
+    var id=t.getAttribute("data-del-hive");
+    state.hives=state.hives.filter(function(h){return h.id!==id});
+    save();renderHives();toast("Hive removed. Its inspection history stays in the log.");
+  }
+  if(t.hasAttribute("data-del-log")){
+    var lid=t.getAttribute("data-del-log");
+    state.logs=state.logs.filter(function(l){return l.id!==lid});
+    save();renderHives();renderLogs();toast("Inspection entry deleted.");
+  }
+  if(t.hasAttribute("data-inspect")){
+    $("inspHive").value=t.getAttribute("data-inspect");
+    document.getElementById("inspect").scrollIntoView({behavior:"smooth"});
+  }
+  if(t.hasAttribute("data-month")){curMonth=parseInt(t.getAttribute("data-month"),10);renderMonths();}
+});
+$("ratioChips").addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-ratio]"):null;if(!b)return;
+  state.ratio=parseFloat(b.getAttribute("data-ratio"));
+  Array.prototype.forEach.call($("ratioChips").children,function(c){c.classList.toggle("on",c===b)});
+  save();renderSyrup();
+});
+["sugarKg","feedHives"].forEach(function(id){$(id).addEventListener("input",renderSyrup)});
+["mites","beesSample"].forEach(function(id){$(id).addEventListener("input",renderMites)});
+["harvFrames","harvTotal","harvSpecies","harvCapped","harvJar","harvPrice"].forEach(function(id){$(id).addEventListener("input",renderHarvest);$(id).addEventListener("change",renderHarvest)});
+$("queenDate").addEventListener("change",renderQueen);
+$("logHarvestBtn").addEventListener("click",function(){
+  var r=harvestCalc();
+  if(r.kg<=0){toast("Nothing to log yet — add some frames.");return}
+  state.honeyKg=Math.round((state.honeyKg+r.kg)*10)/10;
+  save();renderHives();
+  toast("Logged "+r.kg.toFixed(1)+" kg. Season total: "+state.honeyKg+" kg.");
+});
+$("copyBtn").addEventListener("click",function(){
+  var lines=["BeeKit apiary summary — "+fmtDate(todayISO()),""];
+  state.hives.forEach(function(h){
+    lines.push(h.name+" ("+SPECIES[h.species]+") — health "+health(h)+"/100, "+h.frames+" frames, stores about "+h.stores+" kg, last inspected "+fmtDate(h.last));
+  });
+  lines.push("","Inspections logged: "+state.logs.length+" · Honey this season: "+state.honeyKg+" kg");
+  var text=lines.join("\n");
+  function done(){toast("Summary copied. Paste it anywhere.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()});}
+  else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done()}catch(e){toast("Copy was blocked by the browser.")}
+    document.body.removeChild(ta);
+  }
+});
+var eraseArmed=false;
+$("eraseBtn").addEventListener("click",function(){
+  if(!eraseArmed){eraseArmed=true;this.textContent="Tap again to erase everything";setTimeout(function(){eraseArmed=false;$("eraseBtn").textContent="Erase my data"},4000);return}
+  state=seed();state.hives=[];state.logs=[];state.honeyKg=0;
+  save();renderHives();renderLogs();eraseArmed=false;this.textContent="Erase my data";
+  toast("All BeeKit data erased from this device.");
+});
+
+/* ---------- init ---------- */
+$("inspDate").value=todayISO();
+$("queenDate").value=todayISO();
+Array.prototype.forEach.call($("ratioChips").children,function(c){
+  c.classList.toggle("on",parseFloat(c.getAttribute("data-ratio"))===(state.ratio||1));
+});
+renderHives();renderLogs();renderSyrup();renderMites();renderHarvest();renderQueen();renderMonths();
+
+/* reveal on scroll */
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+}else{
+  document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});
+}
+
+/* ---------- coach ---------- */
+var COACH=[
+ ["Welcome to BeeKit","Your apiary lives on the six honeycomb cells: hives, inspections, feeding, harvest, queen calendar and guides."],
+ ["Start with your hives","The three sample hives show how health scores work. Add your real colonies, then log an inspection — it takes a minute."],
+ ["Honest numbers, always","Syrup by weight, mites by percentage, harvest with the bees' share protected. Everything is saved only on this device."]
+];
+var coachStep=0;
+function showCoach(){
+  $("coachTitle").textContent=COACH[coachStep][0];
+  $("coachBody").textContent=COACH[coachStep][1];
+  Array.prototype.forEach.call($("coachDots").children,function(d,i){d.classList.toggle("on",i===coachStep)});
+  $("coachNext").textContent=coachStep===COACH.length-1?"Start keeping bees":"Next";
+  $("coach").classList.add("show");
+}
+function endCoach(){ $("coach").classList.remove("show"); try{localStorage.setItem("beekit_coach","done")}catch(e){} }
+$("coachNext").addEventListener("click",function(){ if(coachStep<COACH.length-1){coachStep++;showCoach()}else endCoach(); });
+$("coachSkip").addEventListener("click",endCoach);
+
+/* ---------- intro ---------- */
+var intro=$("intro");
+$("introTitle").innerHTML="BeeKit".split("").map(function(c,i){return '<span style="animation-delay:'+(i*0.09)+'s">'+c+'</span>'}).join("");
+var seen=false;
+try{seen=!!localStorage.getItem("beekit_seen")}catch(e){}
+var introMs=seen?1100:3600;
+var bar=intro.querySelector("#introBar i"),start=Date.now();
+var barTimer=setInterval(function(){
+  var p=Math.min(100,(Date.now()-start)/introMs*100);
+  bar.style.width=p+"%";
+  if(p>=100)clearInterval(barTimer);
+},40);
+var introDone=false;
+function finishIntro(){
+  if(introDone)return;introDone=true;
+  clearInterval(barTimer);bar.style.width="100%";
+  intro.classList.add("gone");
+  try{localStorage.setItem("beekit_seen","1")}catch(e){}
+  var coachDone=false;
+  try{coachDone=!!localStorage.getItem("beekit_coach")}catch(e){}
+  if(!coachDone)setTimeout(showCoach,650);
+}
+intro.addEventListener("click",finishIntro);
+setTimeout(finishIntro,introMs);
+})();
+</script>
+</body>
+</html>

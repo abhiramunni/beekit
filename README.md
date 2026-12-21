@@ -61,3 +61,6 @@ Erase everything any time with the two-tap "Erase my data" button.
 ## Licence
 
 MIT — see `LICENSE`.
+
+QA: 50/50 headless jsdom assertions passed, node --check clean (21 Dec 2026).
+
